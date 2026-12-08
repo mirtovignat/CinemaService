@@ -14,8 +14,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.math.BigDecimal;
-
 @Component
 @AllArgsConstructor
 public class CurrentUserService {
@@ -37,10 +35,6 @@ public class CurrentUserService {
 
     public void updateUsername(String username) {
         apply(get().withUsername(username));
-    }
-
-    public void updateBalance(BigDecimal balance) {
-        apply(get().withBalance(balance));
     }
 
     public void set(SessionUser sessionUser) {

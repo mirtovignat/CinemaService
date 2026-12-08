@@ -5,7 +5,7 @@ import com.example.demo.dto.response.PurchasedMovieResponse;
 import com.example.demo.dto.user.SessionUser;
 import com.example.demo.exception.SuccessCode;
 import com.example.demo.service.catalog.PurchasedService;
-import com.example.demo.web.security.CurrentUserService;
+import com.example.demo.service.user.UserCommandService;
 import com.example.demo.web.util.ApiResponseFactory;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +22,13 @@ import java.math.BigDecimal;
 public class PurchasedController {
 
     private final PurchasedService purchasedService;
-    private final CurrentUserService currentUserService;
     private final ApiResponseFactory apiResponseFactory;
+    private final UserCommandService userCommandService;
 
     @PostMapping("/add/bulk")
     public ResponseEntity<ApiResponse<PurchasedMovieResponse>> buyMovies(SessionUser sessionUser) {
         BigDecimal newBalance = purchasedService.purchaseBulk(sessionUser.id());
-        currentUserService.updateBalance(newBalance);
+        userCommandService.saveTopUp(newBalance, sessionUser.id());
         return apiResponseFactory.ok(SuccessCode.PURCHASED, PurchasedMovieResponse.of(newBalance));
     }
 
@@ -38,7 +38,7 @@ public class PurchasedController {
             SessionUser sessionUser
     ) {
         BigDecimal newBalance = purchasedService.purchase(id, sessionUser.id());
-        currentUserService.updateBalance(newBalance);
+        userCommandService.saveTopUp(newBalance, sessionUser.id());
         return apiResponseFactory.ok(SuccessCode.PURCHASED, PurchasedMovieResponse.of(newBalance));
     }
 }
